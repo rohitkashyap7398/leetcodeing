@@ -315,19 +315,19 @@ export function SolverWorkspace({
             )}
           </div>
 
-          <div className="px-3 pb-3 pt-1 shrink-0">
+          <div className="px-3 pb-2 pt-1 shrink-0">
             <ToyMascot mood={toyMood} message={toyMessage} />
           </div>
         </aside>
       )}
 
       {!sidebarOpen && (
-        <div className="fixed bottom-3 left-3 z-30 w-36 hidden lg:block pointer-events-none">
+        <div className="fixed bottom-10 left-3 z-30 w-24 hidden lg:block pointer-events-none">
           <ToyMascot mood={toyMood} message={toyMessage} compact />
         </div>
       )}
 
-      <div className="fixed bottom-3 left-3 z-30 w-32 lg:hidden pointer-events-none">
+      <div className="fixed bottom-10 left-3 z-30 w-20 lg:hidden pointer-events-none">
         <ToyMascot mood={toyMood} message={toyMessage} compact />
       </div>
 

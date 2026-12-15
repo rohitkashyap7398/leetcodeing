@@ -571,6 +571,27 @@ export default function App() {
       />
 
       <AiChatBox activeProblem={selectedProblem} />
+
+      <footer className="px-4 sm:px-6 h-8 bg-white/55 dark:bg-[#071316]/65 backdrop-blur-xl border-t border-slate-200/70 dark:border-white/10 flex items-center justify-between gap-4 text-[11px] text-slate-600 dark:text-slate-300/85 shrink-0">
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="inline-flex items-center justify-center bg-white/95 rounded px-1 py-0.5 border border-slate-200/70 shrink-0">
+            <img
+              src="/assets/aistudio/tcs_logo_cropped-removebg-preview_8334b4c5.png"
+              alt="TheCodeSpark logo"
+              className="h-3.5 w-auto object-contain"
+            />
+          </span>
+          <span className="truncate font-medium">
+            Crafted by{' '}
+            <strong className="font-semibold text-slate-900 dark:text-slate-100">
+              TheCodeSpark Technologies Private Limited
+            </strong>
+          </span>
+        </div>
+        <span className="hidden sm:inline text-slate-500 dark:text-slate-400 shrink-0">
+          © {new Date().getFullYear()} TheCodeSpark Technologies Private Limited
+        </span>
+      </footer>
     </div>
   );
 }

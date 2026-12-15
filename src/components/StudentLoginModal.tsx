@@ -169,32 +169,70 @@ export function StudentLoginModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="student-login-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/55 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
     >
-      <div className="w-full max-w-lg max-h-[92vh] overflow-y-auto bg-white/75 dark:bg-[#071316]/75 backdrop-blur-2xl border border-slate-200/70 dark:border-white/15 rounded-2xl shadow-2xl">
-        <div className="px-6 py-4 border-b border-slate-200/70 dark:border-white/10 flex items-center justify-between gap-4">
-          <div>
-            <h2
-              id="student-login-title"
-              className="text-base font-bold text-slate-900 dark:text-slate-100"
-            >
-              Student Login & Profile
-            </h2>
-            <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
-              Same number loads your solved questions · New number opens a fresh display
+      <div className="w-full max-w-3xl max-h-[92vh] overflow-y-auto bg-white/80 dark:bg-[#071316]/85 backdrop-blur-2xl border border-slate-200/70 dark:border-white/15 rounded-2xl shadow-2xl grid grid-cols-1 md:grid-cols-[270px_1fr] overflow-hidden">
+        {/* Left/Top visual coder girl showcase */}
+        <div className="relative h-44 md:h-auto min-h-[176px] md:min-h-full bg-slate-900 overflow-hidden shrink-0">
+          <img
+            src="/assets/aistudio/image_df219e1b.png"
+            alt="Student coding at computer"
+            className="w-full h-full object-cover object-[center_26%] md:object-center"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/30 to-transparent"
+          />
+          <div className="absolute inset-x-0 bottom-0 p-4 text-white">
+            <div className="text-[10px] font-semibold uppercase tracking-wider text-orange-300">
+              DSA Doubt
+            </div>
+            <div className="text-sm font-bold leading-snug mt-0.5">
+              Focus, Code &amp; Solve
+            </div>
+            <p className="text-[11px] text-slate-200/90 mt-0.5 leading-snug">
+              TheCodeSpark Technologies Private Limited
             </p>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close login modal"
-            className="p-1.5 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white rounded-lg hover:bg-white/60 dark:hover:bg-white/10 cursor-pointer"
-          >
-            <X className="w-4 h-4" />
-          </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-5">
+        {/* Right column: header + form */}
+        <div className="flex flex-col min-w-0">
+          <div className="px-6 py-4 border-b border-slate-200/70 dark:border-white/10 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3 min-w-0">
+              <span className="inline-flex items-center justify-center bg-white/95 rounded-lg px-2 py-1 border border-slate-200/80 shadow-xs shrink-0">
+                <img
+                  src="/assets/aistudio/tcs_logo_cropped-removebg-preview_8334b4c5.png"
+                  alt="TheCodeSpark Technologies Private Limited"
+                  className="h-7 w-auto object-contain"
+                />
+              </span>
+              <div className="min-w-0">
+                <div className="text-[10px] font-semibold uppercase tracking-wider text-orange-600 dark:text-orange-400 truncate">
+                  TheCodeSpark Technologies Private Limited
+                </div>
+                <h2
+                  id="student-login-title"
+                  className="text-base font-bold text-slate-900 dark:text-slate-100"
+                >
+                  Student Login & Profile
+                </h2>
+                <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
+                  Same number loads your solved questions · New number opens a fresh display
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close login modal"
+              className="p-1.5 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white rounded-lg hover:bg-white/60 dark:hover:bg-white/10 cursor-pointer shrink-0"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+
+          <form onSubmit={handleSubmit} className="p-6 space-y-4">
           {isLoggedIn && (
             <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 bg-white/55 dark:bg-black/25 border border-slate-200/70 dark:border-white/10 rounded-xl text-xs">
               <span className="text-slate-600 dark:text-slate-300">
@@ -394,7 +432,8 @@ export function StudentLoginModal({
               </button>
             </div>
           </div>
-        </form>
+          </form>
+        </div>
       </div>
     </div>
   );

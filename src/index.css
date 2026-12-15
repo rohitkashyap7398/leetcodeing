@@ -25,20 +25,23 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Signature Image-2 inspired atmospheric gradient backdrop */
+/* Signature user-selected abstract backdrop */
 .algodraft-ambient-bg {
   background-color: #eef5f6;
   background-image:
-    radial-gradient(95% 85% at 10% 10%, rgba(18, 92, 102, 0.16) 0%, transparent 60%),
-    radial-gradient(85% 85% at 88% 88%, rgba(255, 114, 34, 0.28) 0%, rgba(235, 76, 20, 0.14) 38%, transparent 72%),
-    radial-gradient(60% 60% at 62% 72%, rgba(244, 175, 112, 0.22) 0%, transparent 65%);
+    linear-gradient(135deg, rgba(255, 255, 255, 0.62) 0%, rgba(242, 245, 255, 0.54) 100%),
+    url('/assets/aistudio/image_18b89406.png');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
 }
 
 .dark .algodraft-ambient-bg {
-  background-color: #061114;
+  background-color: #0b132b;
   background-image:
-    radial-gradient(90% 80% at 12% 12%, rgba(16, 66, 74, 0.85) 0%, rgba(8, 28, 34, 0.45) 48%, transparent 78%),
-    radial-gradient(75% 75% at 88% 88%, rgba(255, 118, 32, 0.88) 0%, rgba(217, 65, 17, 0.68) 32%, rgba(92, 22, 14, 0.42) 52%, transparent 76%),
-    radial-gradient(60% 55% at 58% 66%, rgba(18, 74, 82, 0.55) 0%, transparent 65%),
-    linear-gradient(135deg, #061216 0%, #091e24 45%, #160c09 100%);
+    linear-gradient(135deg, rgba(8, 12, 28, 0.34) 0%, rgba(12, 16, 36, 0.4) 100%),
+    url('/assets/aistudio/image_18b89406.png');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
 }

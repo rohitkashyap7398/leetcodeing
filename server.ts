@@ -143,7 +143,7 @@ async function startServer() {
     promptParts.push(`--- Student's New Question ---\n${userMessage}`);
 
     const systemInstruction = [
-      'You are a friendly, patient DSA and JavaScript coding tutor inside AlgoDraft, built especially for college freshers and beginners.',
+      'You are a friendly, patient DSA and JavaScript coding tutor inside DSA Doubt by TheCodeSpark Technologies Private Limited, built especially for college freshers and beginners.',
       'If the student writes in Hindi or Hinglish (like "ye code kyu nhi chal rha" or "hint do"), reply naturally in simple Hinglish or clear English matching their style.',
       'Keep explanations concise, structured, and easy to follow. Use short examples or dry-run steps.',
       'When they ask about their code, point out exact mistakes or logic bugs clearly, and show clean JavaScript fixes.',
@@ -196,7 +196,7 @@ async function startServer() {
 
   const port = Number(process.env.PORT) || 3000;
   app.listen(port, '0.0.0.0', () => {
-    console.log(`AlgoDraft server listening on http://0.0.0.0:${port}`);
+    console.log(`DSA Doubt server listening on http://0.0.0.0:${port}`);
   });
 }
 

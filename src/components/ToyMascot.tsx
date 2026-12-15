@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { Frown, Smile, Sparkles } from 'lucide-react';
+import foxToySourceUrl from '../assets/images/fox_toy_full_1797370520853.jpg';
 
 export type ToyMood = 'idle' | 'running' | 'happy' | 'sad';
 
@@ -17,14 +18,12 @@ const DEFAULT_MESSAGES: Record<ToyMood, string> = {
   sad: 'Solved! Now I feel sad...',
 };
 
-const SOURCE_IMAGE_URL = '/assets/aistudio/image_3b7b02ae.png';
-
-// Crop region covering ONLY the fox toy (excludes all poster text)
+// Crop region covering the complete uncropped fox toy with clean padding
 const CROP = {
-  xFrac: 0.0,
-  yFrac: 0.22,
-  wFrac: 0.536,
-  hFrac: 0.632,
+  xFrac: 0.06,
+  yFrac: 0.06,
+  wFrac: 0.84,
+  hFrac: 0.87,
 };
 
 interface ExtractedSprites {
@@ -36,16 +35,20 @@ let cachedSprites: ExtractedSprites | null = null;
 let extractionPromise: Promise<ExtractedSprites> | null = null;
 
 function getShoulderSeamX(origYFrac: number): number {
-  if (origYFrac <= 0.595) {
-    const t = Math.max(0, (origYFrac - 0.54) / (0.595 - 0.54));
-    return 0.452 + t * (0.402 - 0.452);
+  if (origYFrac <= 0.575) {
+    const t = Math.max(0, (origYFrac - 0.53) / (0.575 - 0.53));
+    return 0.775 + t * (0.735 - 0.775);
   }
-  const t = Math.min(1, (origYFrac - 0.595) / (0.648 - 0.595));
-  return 0.402 + t * (0.434 - 0.402);
+  if (origYFrac <= 0.635) {
+    const t = (origYFrac - 0.575) / (0.635 - 0.575);
+    return 0.735 + t * (0.685 - 0.735);
+  }
+  const t = Math.min(1, (origYFrac - 0.635) / (0.685 - 0.635));
+  return 0.685 + t * (0.715 - 0.685);
 }
 
 function isPointInRightArm(origXFrac: number, origYFrac: number): boolean {
-  if (origYFrac < 0.538 || origYFrac > 0.648) return false;
+  if (origYFrac < 0.53 || origYFrac > 0.685) return false;
   return origXFrac >= getShoulderSeamX(origYFrac);
 }
 
@@ -75,28 +78,15 @@ function extractToySprites(): Promise<ExtractedSprites> {
         const imgData = baseCtx.getImageData(0, 0, cw, ch);
         const data = imgData.data;
 
-        // Pre-clear non-toy text margins ("ZUKI" top-right & "We've" mid-right)
-        for (let y = 0; y < ch; y++) {
-          const origYFrac = CROP.yFrac + (y / ch) * CROP.hFrac;
-          for (let x = 0; x < cw; x++) {
-            const origXFrac = CROP.xFrac + (x / cw) * CROP.wFrac;
-            if (
-              (origYFrac < 0.532 && origXFrac > 0.46) ||
-              (origYFrac > 0.635 && origXFrac > 0.46)
-            ) {
-              data[(y * cw + x) * 4 + 3] = 0;
-            }
-          }
-        }
-
-        // Flood-fill light studio backdrop from outer perimeter
+        // Flood-fill pure white studio backdrop from outer perimeter
+        // while keeping warm cream tail tip & glossy visor highlights intact
         const visited = new Uint8Array(cw * ch);
         const isBg = new Uint8Array(cw * ch);
         const queue = new Int32Array(cw * ch);
         let head = 0;
         let tail = 0;
 
-        const isStudioBgPixel = (idx: number, y: number): boolean => {
+        const isStudioBgPixel = (idx: number): boolean => {
           const p = idx * 4;
           if (data[p + 3] === 0) return true;
           const r = data[p];
@@ -105,14 +95,7 @@ function extractToySprites(): Promise<ExtractedSprites> {
           const minC = Math.min(r, g, b);
           const maxC = Math.max(r, g, b);
           const sat = maxC - minC;
-          const origYFrac = CROP.yFrac + (y / ch) * CROP.hFrac;
-
-          // Floor & drop shadow beneath paws
-          if (origYFrac > 0.822 && minC > 95 && sat < 32) {
-            return true;
-          }
-          // Bright studio white + faint warm cream backdrop
-          return minC > 205 && sat < 45;
+          return minC > 236 && sat < 16;
         };
 
         const pushSeed = (x: number, y: number) => {
@@ -120,7 +103,7 @@ function extractToySprites(): Promise<ExtractedSprites> {
           const idx = y * cw + x;
           if (visited[idx]) return;
           visited[idx] = 1;
-          if (isStudioBgPixel(idx, y)) {
+          if (isStudioBgPixel(idx)) {
             isBg[idx] = 1;
             queue[tail++] = idx;
           }
@@ -131,10 +114,8 @@ function extractToySprites(): Promise<ExtractedSprites> {
           pushSeed(x, ch - 1);
         }
         for (let y = 0; y < ch; y++) {
+          pushSeed(0, y);
           pushSeed(cw - 1, y);
-          if (y < ch * 0.52 || y > ch * 0.88) {
-            pushSeed(0, y);
-          }
         }
 
         while (head < tail) {
@@ -161,7 +142,7 @@ function extractToySprites(): Promise<ExtractedSprites> {
             const p = idx * 4;
             const minC = Math.min(data[p], data[p + 1], data[p + 2]);
             const sat = Math.max(data[p], data[p + 1], data[p + 2]) - minC;
-            if (minC > 160 && sat < 42) {
+            if (minC > 210 && sat < 24) {
               const adjBg =
                 isBg[idx - 1] + isBg[idx + 1] + isBg[idx - cw] + isBg[idx + cw];
               if (adjBg > 0) {
@@ -214,19 +195,19 @@ function extractToySprites(): Promise<ExtractedSprites> {
       }
     };
     img.onerror = () => reject(new Error('Failed to load toy image'));
-    img.src = SOURCE_IMAGE_URL;
+    img.src = foxToySourceUrl;
   });
 
   return extractionPromise;
 }
 
 const HAPPY_CONFETTI = [
-  { id: 'c1', x: '16%', delay: 0, color: '#fb923c', size: 5, drift: -8 },
-  { id: 'c2', x: '32%', delay: 0.22, color: '#fbbf24', size: 6, drift: 7 },
-  { id: 'c3', x: '72%', delay: 0.12, color: '#34d399', size: 5, drift: -7 },
-  { id: 'c4', x: '84%', delay: 0.34, color: '#38bdf8', size: 6, drift: 8 },
-  { id: 'c5', x: '24%', delay: 0.52, color: '#f472b6', size: 5, drift: 5 },
-  { id: 'c6', x: '78%', delay: 0.42, color: '#fde047', size: 5, drift: -5 },
+  { id: 'c1', x: '16%', delay: 0, color: '#fb923c', size: 4, drift: -6 },
+  { id: 'c2', x: '32%', delay: 0.22, color: '#fbbf24', size: 5, drift: 6 },
+  { id: 'c3', x: '72%', delay: 0.12, color: '#34d399', size: 4, drift: -6 },
+  { id: 'c4', x: '84%', delay: 0.34, color: '#38bdf8', size: 5, drift: 6 },
+  { id: 'c5', x: '24%', delay: 0.52, color: '#f472b6', size: 4, drift: 4 },
+  { id: 'c6', x: '78%', delay: 0.42, color: '#fde047', size: 4, drift: -4 },
 ];
 
 export function ToyMascot({ mood, message, compact = false }: ToyMascotProps) {
@@ -269,25 +250,25 @@ export function ToyMascot({ mood, message, compact = false }: ToyMascotProps) {
   const bodyAnimate =
     mood === 'happy'
       ? {
-          y: [0, -10, 1, -8, 0],
+          y: [0, -7, 1, -5, 0],
           rotate: [0, 3, -3, 2, 0],
           scaleX: [1, 0.97, 1.04, 0.98, 1],
           scaleY: [1, 1.06, 0.95, 1.05, 1],
         }
       : mood === 'sad'
       ? {
-          y: [0, 5, 4],
+          y: [0, 4, 3],
           rotate: [-1.5, -4, -3],
           scale: [1, 0.96, 0.96],
         }
       : mood === 'running'
       ? {
-          y: [0, -3, 0],
+          y: [0, -2.5, 0],
           rotate: [0, 1.5, -1.5, 0],
           scale: [1, 1.02, 1],
         }
       : {
-          y: [0, -2.5, 0],
+          y: [0, -2, 0],
           rotate: 0,
           scale: 1,
         };
@@ -317,11 +298,11 @@ export function ToyMascot({ mood, message, compact = false }: ToyMascotProps) {
 
   return (
     <div className="flex flex-col items-center text-center select-none">
-      {/* Card-free floating toy */}
+      {/* Compact floating full-face toy */}
       <div
         className={`relative mx-auto w-full ${
-          compact ? 'max-w-[120px]' : 'max-w-[162px]'
-        } aspect-[414/646]`}
+          compact ? 'max-w-[72px]' : 'max-w-[96px]'
+        } aspect-[63/87]`}
       >
         <motion.div
           aria-hidden="true"
@@ -331,7 +312,7 @@ export function ToyMascot({ mood, message, compact = false }: ToyMascotProps) {
               : { scale: 1, opacity: 0.45 }
           }
           transition={{ duration: 1.3, repeat: Infinity, ease: 'easeInOut' }}
-          className={`absolute inset-4 rounded-full blur-2xl pointer-events-none ${glowClass}`}
+          className={`absolute inset-2 rounded-full blur-xl pointer-events-none ${glowClass}`}
         />
 
         {/* Happy celebration confetti when error occurs */}
@@ -343,9 +324,9 @@ export function ToyMascot({ mood, message, compact = false }: ToyMascotProps) {
             {HAPPY_CONFETTI.map((item) => (
               <motion.span
                 key={item.id}
-                initial={{ y: 95, x: 0, opacity: 0, rotate: 0 }}
+                initial={{ y: 65, x: 0, opacity: 0, rotate: 0 }}
                 animate={{
-                  y: [90, 4],
+                  y: [62, 2],
                   x: [0, item.drift],
                   opacity: [0, 1, 1, 0],
                   rotate: [0, 180, 320],
@@ -383,56 +364,58 @@ export function ToyMascot({ mood, message, compact = false }: ToyMascotProps) {
               <img
                 src={sprites.bodyUrl}
                 alt={`Toy buddy looking ${mood}`}
-                className={`w-full h-full object-contain drop-shadow-[0_12px_18px_rgba(0,0,0,0.48)] transition-all duration-300 ${imgFilterClass}`}
+                className={`w-full h-full object-contain drop-shadow-[0_10px_14px_rgba(0,0,0,0.45)] transition-all duration-300 ${imgFilterClass}`}
               />
 
               {/* Sad visor face overlay covering happy ^ ^ eyes completely when solved */}
               {mood === 'sad' && (
                 <svg
-                  viewBox="0 0 220 130"
+                  viewBox="0 0 220 140"
                   aria-hidden="true"
                   className="absolute pointer-events-none"
                   style={{
-                    left: '27%',
-                    top: '31%',
-                    width: '56%',
-                    height: '20%',
+                    left: '34.5%',
+                    top: '29%',
+                    width: '49%',
+                    height: '25%',
+                    transform: 'rotate(-7deg)',
                   }}
                 >
                   <defs>
-                    <filter id="visorMaskBlur">
-                      <feGaussianBlur stdDeviation="3.5" />
-                    </filter>
+                    <radialGradient id="sadVisorMask" cx="50%" cy="46%" r="54%">
+                      <stop offset="0%" stopColor="#140d09" stopOpacity="1" />
+                      <stop offset="78%" stopColor="#0f0a07" stopOpacity="0.98" />
+                      <stop offset="100%" stopColor="#0f0a07" stopOpacity="0" />
+                    </radialGradient>
                   </defs>
-                  {/* Wide dark glossy visor mask covering both original glowing eyes */}
+                  {/* Dark glossy visor mask covering the original glowing eyes cleanly */}
                   <ellipse
                     cx="110"
-                    cy="66"
-                    rx="96"
-                    ry="52"
-                    fill="#100b09"
-                    filter="url(#visorMaskBlur)"
+                    cy="70"
+                    rx="104"
+                    ry="62"
+                    fill="url(#sadVisorMask)"
                   />
                   {/* Sad drooping glowing orange eyes */}
                   <path
-                    d="M 30 56 Q 52 72 74 58"
+                    d="M 32 62 Q 54 78 76 64"
                     fill="none"
                     stroke="#fb923c"
                     strokeWidth="10"
                     strokeLinecap="round"
                   />
                   <path
-                    d="M 140 52 Q 164 66 186 48"
+                    d="M 144 62 Q 166 78 188 64"
                     fill="none"
                     stroke="#fb923c"
                     strokeWidth="10"
                     strokeLinecap="round"
                   />
                   {/* Tiny glowing nose dot */}
-                  <ellipse cx="109" cy="80" rx="8" ry="5" fill="#fb923c" />
+                  <ellipse cx="110" cy="84" rx="8" ry="5" fill="#fb923c" />
                   {/* Small sad frown */}
                   <path
-                    d="M 94 104 Q 109 91 124 104"
+                    d="M 94 108 Q 110 95 126 108"
                     fill="none"
                     stroke="#fb923c"
                     strokeWidth="5"
@@ -441,13 +424,13 @@ export function ToyMascot({ mood, message, compact = false }: ToyMascotProps) {
                   />
                   {/* Animated glistening blue teardrops */}
                   <motion.path
-                    d="M 44 74 Q 38 86 44 94 Q 50 86 44 74 Z"
+                    d="M 46 80 Q 40 92 46 100 Q 52 92 46 80 Z"
                     fill="#60a5fa"
                     animate={{ y: [0, 12, 16], opacity: [0.3, 1, 0] }}
                     transition={{ duration: 1.5, repeat: Infinity }}
                   />
                   <motion.path
-                    d="M 172 68 Q 166 80 172 88 Q 178 80 172 68 Z"
+                    d="M 174 80 Q 168 92 174 100 Q 180 92 174 80 Z"
                     fill="#60a5fa"
                     animate={{ y: [0, 12, 16], opacity: [0.3, 1, 0] }}
                     transition={{ duration: 1.5, delay: 0.65, repeat: Infinity }}
@@ -468,14 +451,14 @@ export function ToyMascot({ mood, message, compact = false }: ToyMascotProps) {
                   ease: 'easeInOut',
                 }}
                 style={{
-                  transformOrigin: '76.5% 59.3%',
+                  transformOrigin: '78.6% 64.4%',
                 }}
-                className={`absolute inset-0 w-full h-full object-contain pointer-events-none drop-shadow-[0_6px_12px_rgba(0,0,0,0.4)] transition-all duration-300 ${imgFilterClass}`}
+                className={`absolute inset-0 w-full h-full object-contain pointer-events-none drop-shadow-[0_4px_8px_rgba(0,0,0,0.35)] transition-all duration-300 ${imgFilterClass}`}
               />
             </>
           ) : (
             <div className="w-full h-full flex items-center justify-center">
-              <div className="w-8 h-8 rounded-full border-2 border-orange-400/40 border-t-orange-400 animate-spin" />
+              <div className="w-6 h-6 rounded-full border-2 border-orange-400/40 border-t-orange-400 animate-spin" />
             </div>
           )}
         </motion.div>
@@ -487,9 +470,9 @@ export function ToyMascot({ mood, message, compact = false }: ToyMascotProps) {
               aria-hidden="true"
               animate={{ scale: [1, 1.15, 1] }}
               transition={{ duration: 0.75, repeat: Infinity }}
-              className="absolute top-1 right-1 w-5 h-5 rounded-full bg-orange-500 text-white inline-flex items-center justify-center shadow-md z-20"
+              className="absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-orange-500 text-white inline-flex items-center justify-center shadow-md z-20"
             >
-              <Smile className="w-3.5 h-3.5" />
+              <Smile className="w-2.5 h-2.5" />
             </motion.span>
             <motion.span
               aria-hidden="true"
@@ -499,26 +482,26 @@ export function ToyMascot({ mood, message, compact = false }: ToyMascotProps) {
                 rotate: [0, 12, -10, 0],
               }}
               transition={{ duration: 1.1, repeat: Infinity }}
-              className="absolute top-1 left-1 text-amber-300 pointer-events-none z-20"
+              className="absolute top-0.5 left-0.5 text-amber-300 pointer-events-none z-20"
             >
-              <Sparkles className="w-4 h-4" />
+              <Sparkles className="w-3.5 h-3.5" />
             </motion.span>
           </>
         )}
         {mood === 'sad' && (
           <span
             aria-hidden="true"
-            className="absolute top-1 right-1 w-5 h-5 rounded-full bg-sky-600 text-white inline-flex items-center justify-center shadow-md z-20"
+            className="absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-sky-600 text-white inline-flex items-center justify-center shadow-md z-20"
           >
-            <Frown className="w-3.5 h-3.5" />
+            <Frown className="w-2.5 h-2.5" />
           </span>
         )}
       </div>
 
       {/* Minimal transparent caption beneath feet */}
-      <div className="mt-1 px-1">
+      <div className="mt-0.5 px-1">
         <span
-          className={`text-[10px] font-semibold uppercase tracking-wide ${
+          className={`text-[9px] font-semibold uppercase tracking-wide ${
             mood === 'happy'
               ? 'text-orange-600 dark:text-orange-400'
               : mood === 'sad'
@@ -536,10 +519,11 @@ export function ToyMascot({ mood, message, compact = false }: ToyMascotProps) {
             ? 'Checking'
             : 'Code Buddy'}
         </span>
-        <p className="text-[11px] text-slate-700 dark:text-slate-200 leading-tight mt-0.5 max-w-[200px]">
+        <p className="text-[10px] text-slate-700 dark:text-slate-200 leading-tight mt-0.5 max-w-[155px]">
           {displayMessage}
         </p>
       </div>
     </div>
   );
 }
+

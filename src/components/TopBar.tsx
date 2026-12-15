@@ -46,9 +46,23 @@ export function TopBar({
           e.preventDefault();
           onNavigate('workspace');
         }}
-        className="font-display text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 rounded"
+        className="flex items-center gap-2.5 min-w-0 shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 rounded"
       >
-        AlgoDraft
+        <span className="inline-flex items-center justify-center bg-white/95 rounded-md px-1.5 py-0.5 border border-slate-200/80 shadow-xs shrink-0">
+          <img
+            src="/assets/aistudio/tcs_logo_cropped-removebg-preview_8334b4c5.png"
+            alt="TheCodeSpark Technologies Private Limited logo"
+            className="h-7 w-auto object-contain"
+          />
+        </span>
+        <span className="flex flex-col min-w-0">
+          <span className="font-display text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100 leading-none whitespace-nowrap">
+            DSA Doubt
+          </span>
+          <span className="text-[10px] font-medium text-slate-600 dark:text-slate-300/85 leading-tight mt-0.5 truncate max-w-[180px] sm:max-w-none">
+            by TheCodeSpark Technologies Private Limited
+          </span>
+        </span>
       </a>
 
       <nav
