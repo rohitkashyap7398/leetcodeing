@@ -1,0 +1,223 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated learner profile storing basic display metadata.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "phoneNumber": {
+          "type": "string",
+          "maxLength": 24
+        },
+        "phoneVerified": {
+          "type": "boolean"
+        },
+        "collegeName": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "email",
+        "phoneNumber",
+        "phoneVerified",
+        "collegeName",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Problem": {
+      "title": "Problem",
+      "description": "A user-authored DSA problem statement, test cases, notes, and solution draft.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "statement": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 10000
+        },
+        "topic": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48
+        },
+        "difficulty": {
+          "type": "string",
+          "enum": ["Easy", "Medium", "Hard"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Unsolved", "Attempted", "Solved"]
+        },
+        "functionName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z_$][a-zA-Z0-9_$]*$"
+        },
+        "paramsText": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "starterCode": {
+          "type": "string",
+          "maxLength": 15000
+        },
+        "currentCode": {
+          "type": "string",
+          "maxLength": 20000
+        },
+        "constraints": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 10000
+        },
+        "timeComplexity": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "spaceComplexity": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "testCases": {
+          "type": "array",
+          "description": "Ordered list of 1 to 25 test case objects with id, argsText, expectedText, and explanation."
+        },
+        "lastRuntimeMs": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "statement",
+        "topic",
+        "difficulty",
+        "status",
+        "functionName",
+        "paramsText",
+        "starterCode",
+        "currentCode",
+        "constraints",
+        "notes",
+        "timeComplexity",
+        "spaceComplexity",
+        "testCases",
+        "lastRuntimeMs",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Submission": {
+      "title": "Submission",
+      "description": "Immutable snapshot of a code submission run against a custom problem.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "problemId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Accepted", "Wrong Answer", "Runtime Error", "Time Limit Exceeded"]
+        },
+        "passedCount": {
+          "type": "number"
+        },
+        "totalCount": {
+          "type": "number"
+        },
+        "runtimeMs": {
+          "type": "number"
+        },
+        "code": {
+          "type": "string",
+          "maxLength": 20000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "problemId",
+        "status",
+        "passedCount",
+        "totalCount",
+        "runtimeMs",
+        "code",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile keyed by Firebase Auth UID."
+    },
+    "/problems/{problemId}": {
+      "schema": { "$ref": "#/entities/Problem" },
+      "description": "User-authored custom DSA problems owned by ownerId."
+    },
+    "/problems/{problemId}/submissions/{submissionId}": {
+      "schema": { "$ref": "#/entities/Submission" },
+      "description": "Immutable submission attempts belonging to a parent problem and owner."
+    }
+  }
+}

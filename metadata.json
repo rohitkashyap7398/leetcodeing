@@ -1,0 +1,6 @@
+{
+  "name": "AlgoDraft",
+  "description": "Write your own custom problem statements and solve them like DSA challenges with live test cases, code execution, and personal notes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
